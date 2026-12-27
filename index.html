@@ -27,7 +27,7 @@ header{text-align:center;margin:10px 0 20px}
  overflow-y:hidden;
  padding:10px 0;
  display:flex;
- justify-content:center;
+ justify-content:flex-start;
 }
 
 #board{
@@ -107,7 +107,7 @@ const levels = [
 {topic:"🏙️ Şehirler",words:[["Boğazıyla ünlü şehir","ISTANBUL"],["Saat kulesiyle ünlü Ege şehri","IZMIR"],["Anıtkabir'in bulunduğu şehir","ANKARA"],["Pamukkale'nin bulunduğu il","DENIZLI"],["Mevlana ile tanınır","KONYA"],["Fındığıyla ünlü şehir","ORDU"],["Uludağ'ın bulunduğu şehir","BURSA"],["Portakalıyla ünlü şehir","ANTALYA"],["Baklavasıyla ünlü şehir","GAZIANTEP"],["Çayıyla bilinen şehir","RIZE"]]},
 {topic:"🎨 Renkler",words:[["Gökyüzünün açık hava rengi","MAVI"],["Çimenin rengi","YESIL"],["Kömürün rengi","SIYAH"],["Karın rengi","BEYAZ"],["Domatesin rengi","KIRMIZI"],["Güneş gibi parlak renk","SARI"],["Menekşe rengi","MOR"],["Portakalın rengi","TURUNCU"],["Toprak rengi","KAHVERENGI"],["Gülün açık tonu","PEMBE"]]},
 {topic:"🏫 Okul",words:[["Yazı yazmak için kullanılır","KALEM"],["Sayfaları olan bilgi kaynağı","KITAP"],["Ders anlatılan yer","SINIF"],["Öğrencinin oturduğu eşya","SIRA"],["Tahtayı temizler","SILGI"],["Notların yazıldığı belge","KARNE"],["Ders süresini gösterir","SAAT"],["Okulda ders veren kişi","OGRETMEN"],["Hesap yapmaya yarar","HESAPMAKINESI"],["Yazı yazılan defter","DEFTER"]]},
-{topic:"⏰ Zaman",words:[["Altmış dakika","SAAT"],["Yedi günlük süre","HAFTA"],["On iki aylık süre","YIL"],["Günün başlangıcı","SABAH"],["Güneşin battığı vakit","AKSAM"],["Sabah öncesi karanlık","GECE"],["Yirmi dört saat","GUN"],["Altmış saniye","DAKIKA"],["Yılın ilk ayı","OCAK"],["Yılın son ayı","ARALIK"]]},
+{topic:"⏰ Zaman",words:[["Altmış dakika","SAAT"],["Yedi günlük süre","HAFTA"],["On iki aylık süre","YIL"],["Günün başlangıcı","SABAH"],["Güneşin battığı vakit","AKSAM"],["Sabah öncesi karanlık","GECE"],["Yüz yıllık süre","ASIR"],["Altmış saniye","DAKIKA"],["Yılın ilk ayı","OCAK"],["Yılın son ayı","ARALIK"]]},
 {topic:"🏡 Ev Eşyaları",words:[["Üzerinde yemek yenir","MASA"],["Üzerine oturulur","SANDALYE"],["Uyumak için kullanılır","YATAK"],["Yiyecekleri soğuk tutar","BUZDOLABI"],["Odayı aydınlatır","LAMBA"],["Kıyafetleri saklar","DOLAP"],["Zamanı gösterir","SAAT"],["Yeri temizler","SUPURGE"],["Kapıyı açmaya yarar","ANAHTAR"],["Su içilen kap","BARDAK"]]},
 {topic:"🌿 Doğa",words:[["Kökü ve dalları vardır","AGAC"],["Gökyüzünden düşen su","YAGMUR"],["Beyaz yağış türü","KAR"],["Hava hareketi","RUZGAR"],["Yeryüzünü aydınlatır","GUNES"],["Geceleri görünür","AY"],["Yüksek doğal yer şekli","DAG"],["Büyük akarsu","NEHIR"],["Renkli gök olayı","GOKKUSAGI"],["Bitkilerin yetiştiği zemin","TOPRAK"]]},
 {topic:"⚽ Spor",words:[["Ayakla oynanan takım oyunu","FUTBOL"],["Potaya top atılır","BASKETBOL"],["File üzerinden oynanır","VOLEYBOL"],["Raketle oynanır","TENIS"],["Suda yapılan spor","YUZME"],["Pedallı araçla yarış","BISIKLET"],["Eldivenle yapılan dövüş sporu","BOKS"],["Buz üzerinde oynanır","BUZHOKEYI"],["Minderde mücadele edilir","GURES"],["Koşu ve atlama dalları","ATLETIZM"]]},
@@ -125,139 +125,75 @@ const norm=s=>String(s).toLocaleUpperCase("tr-TR").normalize("NFD").replace(/[\u
 let levelIndex=0,grid=[],placed=[],selected=0,locked=new Set(),cells={};
 
 function seeded(seed){let x=seed>>>0;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}}
-function candidates(word,g){
- let out=[],dirs=[[0,1],[1,0]];
- for(let r=0;r<g.length;r++)for(let c=0;c<g[0].length;c++)for(let [dr,dc] of dirs){
-  let er=r+dr*(word.length-1),ec=c+dc*(word.length-1);
-  if(er<0||ec<0||er>=g.length||ec>=g[0].length)continue;
-  let crosses=0,ok=true;
-  for(let i=0;i<word.length;i++){let rr=r+dr*i,cc=c+dc*i,ch=g[rr][cc];if(ch&&ch!==word[i]){ok=false;break}if(ch===word[i])crosses++}
-  if(!ok||crosses===0)continue;
-  if(g[r-dr]?.[c-dc]||g[er+dr]?.[ec+dc])continue;
-  for(let i=0;i<word.length&&ok;i++){
-   let rr=r+dr*i,cc=c+dc*i;
-   if(!g[rr][cc])for(let [sr,sc] of [[rr+1,cc],[rr-1,cc],[rr,cc+1],[rr,cc-1]]){
-    if(sr<0||sc<0||sr>=g.length||sc>=g[0].length)continue;
-    if((dr===0&&sc!==cc)||(dc===0&&sr!==rr))if(g[sr][sc]){ok=false;break}
+function tryLayout(items,rng,noise){
+ const g=new Map(),placed=[];
+ const at=(r,c)=>g.get(r+","+c);
+ function score(w,r,c,dr,dc){
+  if(at(r-dr,c-dc)||at(r+dr*w.length,c+dc*w.length))return 0; // baş/son boş olmalı
+  const bit=dr?2:1;let cross=0;
+  for(let k=0;k<w.length;k++){
+   const rr=r+dr*k,cc=c+dc*k,old=at(rr,cc);
+   if(old){if(old.ch!==w[k]||old.dirs&bit)return 0;cross++}
+   else if(at(rr+dc,cc+dr)||at(rr-dc,cc-dr))return 0; // yana yapışma yok
+  }
+  return cross;
+ }
+ function put(it,r,c,dr,dc){
+  for(let k=0;k<it.w.length;k++){
+   const key=(r+dr*k)+","+(c+dc*k),cell=g.get(key)||{ch:it.w[k],dirs:0};
+   cell.dirs|=dr?2:1;g.set(key,cell);
+  }
+  placed.push({i:it.i,r,c,dr,dc});
+ }
+ const box=()=>{
+  const rs=[],cs=[];
+  for(const key of g.keys()){const [r,c]=key.split(",").map(Number);rs.push(r);cs.push(c)}
+  const minR=Math.min(...rs),minC=Math.min(...cs);
+  return {minR,minC,h:Math.max(...rs)-minR+1,w:Math.max(...cs)-minC+1};
+ };
+ let queue=items.slice();
+ put(queue.shift(),0,0,0,1);
+ while(queue.length){
+  let done=false;
+  for(let q=0;q<queue.length&&!done;q++){
+   const it=queue[q],b=box(),list=[];
+   for(const [key,cell] of g){
+    const [r,c]=key.split(",").map(Number);
+    for(let k=0;k<it.w.length;k++){
+     if(it.w[k]!==cell.ch)continue;
+     const dr=cell.dirs===1?1:0,dc=1-dr,sr=r-dr*k,sc=c-dc*k;
+     const x=score(it.w,sr,sc,dr,dc);
+     if(!x)continue;
+     const h=Math.max(b.minR+b.h,sr+dr*(it.w.length-1)+1)-Math.min(b.minR,sr);
+     const w=Math.max(b.minC+b.w,sc+dc*(it.w.length-1)+1)-Math.min(b.minC,sc);
+     list.push({r:sr,c:sc,dr,dc,s:x*8-h-w*1.5+rng()*noise});
+    }
+   }
+   if(list.length){
+    list.sort((a,b)=>b.s-a.s);const p=list[0];
+    put(it,p.r,p.c,p.dr,p.dc);queue.splice(q,1);done=true;
    }
   }
-  if(ok)out.push({r,c,dr,dc,crosses});
+  if(!done)return null;
  }
- return out;
+ return {g,placed,...box()};
 }
 
 function buildLayout(words,seed){
- const N=61;
- const base=Array.from({length:N},()=>Array(N).fill(""));
  const rng=seeded(seed);
- const items=words.map((w,i)=>({i,w:norm(w[1])}))
-   .sort((a,b)=>b.w.length-a.w.length);
-
- const first=items[0];
- const startRow=30;
- const startCol=Math.floor((N-first.w.length)/2);
-
- for(let k=0;k<first.w.length;k++){
-  base[startRow][startCol+k]=first.w[k];
+ const items=words.map((w,i)=>({i,w:norm(w[1])})).sort((a,b)=>b.w.length-a.w.length);
+ let best=null,bestScore=Infinity;
+ for(let t=0;t<3000 && (t<200 || !best);t++){
+  const order=t?items.map(x=>({x,k:x.w.length+rng()*(t<200?5:60)})).sort((a,b)=>b.k-a.k).map(o=>o.x):items;
+  const L=tryLayout(order,rng,4+t/50);
+  if(!L)continue;
+  const s=L.h*L.w+L.w*8; // küçük ve dar olan kazanır
+  if(s<bestScore){best=L;bestScore=s}
  }
-
- const placed=[
-  {i:first.i,r:startRow,c:startCol,dr:0,dc:1}
- ];
-
- let fallbackRow=0;
-
- for(const item of items.slice(1)){
-  const choices=[];
-
-  for(let r=0;r<N;r++){
-   for(let c=0;c<N;c++){
-    for(const [dr,dc] of [[0,1],[1,0]]){
-     const er=r+dr*(item.w.length-1);
-     const ec=c+dc*(item.w.length-1);
-
-     if(er>=N||ec>=N)continue;
-
-     let crosses=0,ok=true;
-
-     for(let k=0;k<item.w.length;k++){
-      const rr=r+dr*k,cc=c+dc*k;
-      const old=base[rr][cc];
-
-      if(old&&old!==item.w[k]){
-       ok=false;
-       break;
-      }
-      if(old===item.w[k])crosses++;
-     }
-
-     if(ok&&crosses>0){
-      choices.push({r,c,dr,dc,crosses});
-     }
-    }
-   }
-  }
-
-  if(choices.length){
-   choices.sort((a,b)=>b.crosses-a.crosses);
-   const bestScore=choices[0].crosses;
-   const best=choices.filter(x=>x.crosses===bestScore);
-   const p=best[Math.floor(rng()*best.length)];
-
-   for(let k=0;k<item.w.length;k++){
-    base[p.r+p.dr*k][p.c+p.dc*k]=item.w[k];
-   }
-
-   placed.push({i:item.i,...p});
-  }else{
-   let found=false;
-
-   while(fallbackRow<N&&!found){
-    const r=fallbackRow++;
-    const c=2;
-
-    if(c+item.w.length>=N)continue;
-
-    let free=true;
-    for(let k=0;k<item.w.length;k++){
-     if(base[r][c+k]){
-      free=false;
-      break;
-     }
-    }
-
-    if(free){
-     for(let k=0;k<item.w.length;k++){
-      base[r][c+k]=item.w[k];
-     }
-
-     placed.push({i:item.i,r,c,dr:0,dc:1});
-     found=true;
-    }
-   }
-
-   if(!found)return null;
-  }
- }
-
- let minR=N,minC=N,maxR=0,maxC=0;
-
- for(const p of placed){
-  for(let k=0;k<norm(words[p.i][1]).length;k++){
-   const rr=p.r+p.dr*k;
-   const cc=p.c+p.dc*k;
-
-   minR=Math.min(minR,rr);
-   minC=Math.min(minC,cc);
-   maxR=Math.max(maxR,rr);
-   maxC=Math.max(maxC,cc);
-  }
- }
-
- return {
-  grid:base.slice(minR,maxR+1).map(row=>row.slice(minC,maxC+1)),
-  placed:placed.map(p=>({...p,r:p.r-minR,c:p.c-minC}))
- };
+ if(!best)return null;
+ const grid=Array.from({length:best.h},()=>Array(best.w).fill(""));
+ for(const [key,cell] of best.g){const [r,c]=key.split(",").map(Number);grid[r-best.minR][c-best.minC]=cell.ch}
+ return {grid,placed:best.placed.map(p=>({...p,r:p.r-best.minR,c:p.c-best.minC}))};
 }
 
 function getLayout(){
@@ -274,13 +210,21 @@ function startGame(){
  if(!layout){$("message").textContent="Bu bulmaca oluşturulamadı. Lütfen yeniden başlat.";return}
  grid=layout.grid;placed=layout.placed;
  let board=$("board");board.innerHTML="";board.style.gridTemplateColumns=`repeat(${grid[0].length},var(--cell))`;
- let numbers={};placed.forEach((p,i)=>numbers[p.r+","+p.c]=i+1);
+ let numbers={};placed.forEach(p=>{let k=p.r+","+p.c;numbers[k]=numbers[k]?numbers[k]+"/"+(p.i+1):p.i+1});
  grid.forEach((row,r)=>row.forEach((ch,c)=>{
   let d=document.createElement("div");d.className="cell"+(!ch?" blank":"");
   if(ch){
    let key=r+","+c,inp=document.createElement("input");
    inp.maxLength=1;inp.autocomplete="off";inp.autocapitalize="characters";
    inp.dataset.key=key;inp.addEventListener("input",onInput);
+   let tekrar=false;
+inp.addEventListener("pointerdown",()=>tekrar=document.activeElement===inp);
+inp.addEventListener("click",()=>{
+ const ids=placed.filter(p=>wordKeys(p.i).includes(key)).map(p=>p.i);
+ let i=ids.includes(selected)?selected:ids[0];
+ if(tekrar&&ids.length>1)i=ids.find(x=>x!==selected);
+ selectWord(i);inp.focus();inp.select();
+});
    inp.addEventListener("keydown",e=>{if(e.key==="Backspace"&&!inp.value)move(-1)});
    d.appendChild(inp);cells[key]=inp;
    if(numbers[key]){let n=document.createElement("span");n.className="num";n.textContent=numbers[key];d.appendChild(n)}
