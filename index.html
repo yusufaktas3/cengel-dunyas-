@@ -566,5 +566,43 @@ body.klavyeli{padding-bottom:235px}
  yaz();
 })();
 </script>
+ <script>
+(()=>{
+ let acik=true,ctx,onceki=locked.size,seviye=levelIndex;
+ try{acik=localStorage.getItem("cengelSes")!=="0"}catch(e){}
+ const btn=document.createElement("button");
+ btn.className="pill";
+ const yaz=()=>btn.textContent=acik?"🔊":"🔇";
+ btn.onclick=()=>{
+  acik=!acik;yaz();
+  try{localStorage.setItem("cengelSes",acik?"1":"0")}catch(e){}
+ };
+ document.querySelector(".stats").appendChild(btn);
+ yaz();
+
+ function cal(notalar){
+  if(!acik)return;
+  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+  ctx.resume();
+  notalar.forEach((hz,i)=>{
+   const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*0.11;
+   o.frequency.value=hz;
+   g.gain.setValueAtTime(0.15,t);
+   g.gain.exponentialRampToValueAtTime(0.001,t+0.2);
+   o.connect(g);g.connect(ctx.destination);
+   o.start(t);o.stop(t+0.2);
+  });
+ }
+ function bak(){
+  if(seviye===levelIndex&&locked.size>onceki){
+   if(locked.size===10)cal([523,659,784,1047]);
+   else{cal([784,1047]);navigator.vibrate?.(40)}
+  }
+  seviye=levelIndex;onceki=locked.size;
+ }
+ document.addEventListener("input",bak);
+ document.addEventListener("click",bak);
+})();
+</script>
 </body>
 </html>
