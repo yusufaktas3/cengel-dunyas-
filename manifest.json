@@ -1,0 +1,20 @@
+
+{
+  "name": "Çengel Dünyası",
+  "short_name": "Çengel",
+  "description": "Eğlenceli Türkçe bulmaca oyunu",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#edf2f8",
+  "theme_color": "#2457a7",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
