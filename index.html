@@ -394,5 +394,82 @@ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
  yukle();
 })();
 </script>
+ <style>
+#klavye{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#151a35;
+ padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+#klavye div{display:flex;gap:4px;justify-content:center;margin-top:4px}
+#klavye button{flex:1;max-width:44px;height:44px;padding:0;font-size:16px}
+body.klavyeli{padding-bottom:210px}
+.cell input{scroll-margin-bottom:220px}
+</style>
+<script>
+(()=>{
+ if(!matchMedia("(pointer:coarse)").matches)return; // sadece dokunmatik cihazda
+ let son=null;
+ const k=document.createElement("div");k.id="klavye";
+ ["QWERTYUIOP","ASDFGHJKL","2ZXCVBNM⌫"].forEach(sira=>{
+  const d=document.createElement("div");
+  for(const harf of sira){
+   const b=document.createElement("button");b.textContent=harf;
+   b.onpointerdown=e=>e.preventDefault();
+   b.onclick=()=>bas(harf);
+   d.appendChild(b);
+  }
+  k.appendChild(d);
+ });
+ document.body.appendChild(k);
+ document.body.classList.add("klavyeli");
+
+ function bas(harf){
+  if(!son||!son.isConnected)return;
+  if(harf!=="⌫"){
+   if(son.disabled)return;
+   son.value=harf;son.dispatchEvent(new Event("input",{bubbles:true}));return;
+  }
+  if(!son.value||son.disabled){
+   const yol=wordKeys(selected);
+   for(let i=yol.indexOf(son.dataset.key)-1;i>=0;i--)
+    if(!cells[yol[i]].disabled){son=cells[yol[i]];son.focus();break}
+  }
+  if(!son.disabled){son.value="";update()}
+ }
+ document.addEventListener("focusin",e=>{
+  if(e.target.matches(".cell input")){son=e.target;son.scrollIntoView({block:"nearest"})}
+ });
+ function kapat(){for(const x in cells)cells[x].inputMode="none"}
+ const eski=startGame;
+ startGame=function(){son=null;eski();kapat()};
+ kapat();
+})();
+</script>
+ <style>
+#soruSerit{display:flex;gap:6px;align-items:center}
+#soruSerit span{flex:1;text-align:center;font-size:14px;color:#fff}
+#klavye #soruSerit button{flex:none;width:44px}
+body.klavyeli{padding-bottom:265px}
+body.klavyeli #clues, body.klavyeli #clues ~ .actions{margin-top:0}
+body.klavyeli #clues, body.klavyeli .panel h2{display:none}
+.cell input{scroll-margin-bottom:275px}
+</style>
+<script>
+(()=>{
+ const k=$("klavye");
+ if(!k)return; // klavye yoksa (bilgisayar) liste aynen kalır
+ const s=document.createElement("div");s.id="soruSerit";
+ s.innerHTML="<button>◀</button><span></span><button>▶</button>";
+ k.prepend(s);
+ const [geri,yazi,ileri]=s.children;
+ const goster=()=>{
+  const w=levels[levelIndex].words[selected];
+  yazi.textContent=(selected+1)+". "+w[0]+" ("+w[1].length+")"+(locked.has(selected)?" ✓":"");
+ };
+ const eski=selectWord;
+ selectWord=function(i){eski(i);goster()};
+ geri.onclick=()=>selectWord((selected+9)%10);
+ ileri.onclick=()=>selectWord((selected+1)%10);
+ document.addEventListener("input",goster);
+ goster();
+})();
+</script>
 </body>
 </html>
