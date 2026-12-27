@@ -59,11 +59,17 @@ h2{font-size:18px;color:#2457a7;margin-top:22px}
  display:grid;gap:2px;
  width:max-content;margin:auto
 }
+ :root{
+  --cell-size:36px;
+}
 
 .cell{
- position:relative;width:36px;height:36px;
- background:white;border:1px solid #aebed0;
- border-radius:4px;
+  position:relative;
+  width:var(--cell-size);
+  height:var(--cell-size);
+  background:white;
+  border:1px solid #aebed0;
+  border-radius:4px;
 }
 
 .cell.black{background:#35465d}
@@ -141,10 +147,39 @@ button:active{transform:scale(.99)}
 }
 
 @media(max-width:480px){
- .container{padding:10px}
- .cell{width:32px;height:32px}
- .cell input{font-size:16px}
- h1{font-size:25px}
+
+  body{
+    padding:5px;
+  }
+
+  .container{
+    padding:10px;
+  }
+
+  :root{
+    --cell-size:30px;
+  }
+
+  .cell input{
+    font-size:16px;
+  }
+
+  h1{
+    font-size:24px;
+  }
+
+  .grid-wrap{
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .clues{
+    grid-template-columns:1fr;
+  }
+
+  button{
+    min-height:48px;
+  }
 }
 </style>
 </head>
@@ -458,30 +493,55 @@ function update(){
  }
 }
 
+
 function handleInput(input){
- if(input.readOnly)return;
+    if(input.readOnly) return;
 
- const value=norm(input.value);
- input.value=Array.from(value).pop()||"";
+    const value = norm(input.value);
+    input.value = Array.from(value).pop() || "";
 
- update();
+    update();
 
- if(input.value){
-  const [r,c]=input.dataset.key.split(",").map(Number);
-  const entries=occupied[input.dataset.key];
+    const wrongWords = placements.filter(w =>
+        !locked.has(w.id) &&
+        wordCells(w).every(x => x && x.value) &&
+        !checkWord(w)
+    );
 
-  const active=entries.find(e=>!locked.has(e.word.id));
+    if(wrongWords.length){
+        for(const w of wrongWords){
+            for(const x of wordCells(w)){
+                const related = occupied[x.dataset.key];
 
-  if(active){
-   const nr=r+(active.word.dir==="down"?1:0);
-   const nc=c+(active.word.dir==="across"?1:0);
+                if(related.some(e => locked.has(e.word.id))) continue;
 
-   const next=cells[key(nr,nc)];
+                x.value = "";
+            }
+        }
 
-   if(next&&!next.readOnly)next.focus();
-  }
- }
+        update();
+
+        document.getElementById("message").textContent =
+            "❌ Yanlış cevap! Harfler temizlendi.";
+
+        return;
+    }
+
+    if(input.value){
+        const [r,c] = input.dataset.key.split(",").map(Number);
+        const entries = occupied[input.dataset.key];
+        const active = entries.find(e => !locked.has(e.word.id));
+
+        if(active){
+            const nr = r + (active.word.dir === "down" ? 1 : 0);
+            const nc = c + (active.word.dir === "across" ? 1 : 0);
+            const next = cells[key(nr,nc)];
+
+            if(next && !next.readOnly) next.focus();
+        }
+    }
 }
+
 
 function selectWord(w){
  selectedWord=w;
@@ -579,7 +639,7 @@ function startGame(){
  minR--;maxR++;minC--;maxC++;
 
  grid.style.gridTemplateColumns=
-  `repeat(${maxC-minC+1},36px)`;
+   `repeat(${maxC-minC+1},var(--cell-size))`;
 
  const fragment=document.createDocumentFragment();
 
