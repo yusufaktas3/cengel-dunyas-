@@ -130,39 +130,125 @@ function candidates(word,g){
  }
  return out;
 }
+
 function buildLayout(words,seed){
- const N=25,base=Array.from({length:N},()=>Array(N).fill(""));
- let rng=seeded(seed),items=words.map((w,i)=>({i,w:norm(w[1])})).sort((a,b)=>b.w.length-a.w.length);
- let first=items[0],r=12,c=12;
- for(let i=0;i<first.w.length;i++)base[r][c+i]=first.w[i];
- function backtrack(g,p,rem,depth){
-  if(!rem.length)return{g,p};
-  if(depth>25)return null;
-  let choices=[];
-  for(let item of rem){let cs=candidates(item.w,g);if(cs.length)choices.push({item,cs})}
-  if(!choices.length)return null;
-  choices.sort((a,b)=>a.cs.length-b.cs.length);
-  let best=choices[0],rest=rem.filter(x=>x.i!==best.item.i);
-  let cs=best.cs.slice().sort((a,b)=>b.crosses-a.crosses);
-  for(let i=cs.length-1;i>0;i--){let j=Math.floor(rng()*(i+1));[cs[i],cs[j]]=[cs[j],cs[i]]}
-  for(let p0 of cs){
-   let ng=g.map(row=>row.slice());
-   for(let k=0;k<best.item.w.length;k++)ng[p0.r+p0.dr*k][p0.c+p0.dc*k]=best.item.w[k];
-   let result=backtrack(ng,[...p,{i:best.item.i,...p0}],rest,depth+1);
-   if(result)return result;
-  }
-  return null;
+ const N=61;
+ const base=Array.from({length:N},()=>Array(N).fill(""));
+ const rng=seeded(seed);
+ const items=words.map((w,i)=>({i,w:norm(w[1])}))
+   .sort((a,b)=>b.w.length-a.w.length);
+
+ const first=items[0];
+ const startRow=30;
+ const startCol=Math.floor((N-first.w.length)/2);
+
+ for(let k=0;k<first.w.length;k++){
+  base[startRow][startCol+k]=first.w[k];
  }
- let result=backtrack(base,[{i:first.i,r,c,dr:0,dc:1}],items.slice(1),0);
- if(!result)return null;
+
+ const placed=[
+  {i:first.i,r:startRow,c:startCol,dr:0,dc:1}
+ ];
+
+ let fallbackRow=0;
+
+ for(const item of items.slice(1)){
+  const choices=[];
+
+  for(let r=0;r<N;r++){
+   for(let c=0;c<N;c++){
+    for(const [dr,dc] of [[0,1],[1,0]]){
+     const er=r+dr*(item.w.length-1);
+     const ec=c+dc*(item.w.length-1);
+
+     if(er>=N||ec>=N)continue;
+
+     let crosses=0,ok=true;
+
+     for(let k=0;k<item.w.length;k++){
+      const rr=r+dr*k,cc=c+dc*k;
+      const old=base[rr][cc];
+
+      if(old&&old!==item.w[k]){
+       ok=false;
+       break;
+      }
+      if(old===item.w[k])crosses++;
+     }
+
+     if(ok&&crosses>0){
+      choices.push({r,c,dr,dc,crosses});
+     }
+    }
+   }
+  }
+
+  if(choices.length){
+   choices.sort((a,b)=>b.crosses-a.crosses);
+   const bestScore=choices[0].crosses;
+   const best=choices.filter(x=>x.crosses===bestScore);
+   const p=best[Math.floor(rng()*best.length)];
+
+   for(let k=0;k<item.w.length;k++){
+    base[p.r+p.dr*k][p.c+p.dc*k]=item.w[k];
+   }
+
+   placed.push({i:item.i,...p});
+  }else{
+   let found=false;
+
+   while(fallbackRow<N&&!found){
+    const r=fallbackRow++;
+    const c=2;
+
+    if(c+item.w.length>=N)continue;
+
+    let free=true;
+    for(let k=0;k<item.w.length;k++){
+     if(base[r][c+k]){
+      free=false;
+      break;
+     }
+    }
+
+    if(free){
+     for(let k=0;k<item.w.length;k++){
+      base[r][c+k]=item.w[k];
+     }
+
+     placed.push({i:item.i,r,c,dr:0,dc:1});
+     found=true;
+    }
+   }
+
+   if(!found)return null;
+  }
+ }
+
  let minR=N,minC=N,maxR=0,maxC=0;
- for(let p of result.p)for(let k=0;k<norm(words[p.i][1]).length;k++){let rr=p.r+p.dr*k,cc=p.c+p.dc*k;minR=Math.min(minR,rr);minC=Math.min(minC,cc);maxR=Math.max(maxR,rr);maxC=Math.max(maxC,cc)}
- return{grid:result.g.slice(minR,maxR+1).map(row=>row.slice(minC,maxC+1)),placed:result.p.map(p=>({...p,r:p.r-minR,c:p.c-minC}))};
+
+ for(const p of placed){
+  for(let k=0;k<norm(words[p.i][1]).length;k++){
+   const rr=p.r+p.dr*k;
+   const cc=p.c+p.dc*k;
+
+   minR=Math.min(minR,rr);
+   minC=Math.min(minC,cc);
+   maxR=Math.max(maxR,rr);
+   maxC=Math.max(maxC,cc);
+  }
+ }
+
+ return {
+  grid:base.slice(minR,maxR+1).map(row=>row.slice(minC,maxC+1)),
+  placed:placed.map(p=>({...p,r:p.r-minR,c:p.c-minC}))
+ };
 }
+
 function getLayout(){
- for(let a=0;a<80;a++){let x=buildLayout(levels[levelIndex].words,20261227+levelIndex*997+a*7919);if(x)return x}
- return null;
+ return buildLayout(levels[levelIndex].words,20261227+levelIndex*997);
 }
+
 function wordKeys(i){let p=placed.find(x=>x.i===i);if(!p)return[];return Array.from({length:norm(levels[levelIndex].words[i][1]).length},(_,k)=>(p.r+p.dr*k)+","+(p.c+p.dc*k))}
 function startGame(){
  let data=levels[levelIndex],layout=getLayout();
