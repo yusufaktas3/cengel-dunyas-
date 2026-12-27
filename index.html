@@ -661,7 +661,7 @@ body.klavyeli{padding-bottom:235px}
  startGame=function(){
   eski();
   const gunluk=levelIndex===gun;
-  if(gunluk)$("levelNo").textContent="Günlük";
+    $("levelNo").textContent=gunluk?"Günlük":(levelIndex+1)+" / 20";
   $("nextBtn").style.display=gunluk?"none":"";
  };
  btn.onclick=()=>{
@@ -672,8 +672,6 @@ body.klavyeli{padding-bottom:235px}
  const duzelt=()=>{if(levelIndex===gun)$("kutlama").querySelector("button").textContent="Kapat"};
  document.addEventListener("input",duzelt);
  document.addEventListener("click",duzelt);
- // seviye sayısı 20 görünmeye devam etsin
- Object.defineProperty(levels,"length",{writable:false});
 })();
 </script>
 </body>
