@@ -3,9 +3,8 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#2457a7">
-<link rel="manifest" href="./manifest.json">
 <title>Çengel Dünyası</title>
 <style>
 *{box-sizing:border-box}
@@ -15,7 +14,6 @@ body{
  background:
  radial-gradient(circle at 10% 10%,#ffe1ed,transparent 28%),
  radial-gradient(circle at 90% 15%,#d8f2ff,transparent 30%),
- radial-gradient(circle at 15% 90%,#e2f7d9,transparent 30%),
  linear-gradient(135deg,#f5f2ff,#eaf6ff,#fff8eb);
 }
 .container{
@@ -23,50 +21,39 @@ body{
  background:#ffffffed;border-radius:22px;
  box-shadow:0 10px 35px #45608025;
 }
-header{text-align:center;padding:10px}
-.logo{font-size:42px}
-h1{color:#2457a7;font-size:30px;margin:8px}
+header{text-align:center}
+h1{color:#2457a7;font-size:30px}
 .sub{color:#788397}
 .top{
  display:flex;justify-content:space-between;
- gap:10px;flex-wrap:wrap;
- background:linear-gradient(120deg,#e3f1ff,#f2eaff);
- padding:15px;border-radius:14px;margin:18px 0;
- font-weight:bold
+ flex-wrap:wrap;gap:10px;
+ background:#eaf0ff;padding:15px;
+ border-radius:12px;margin:18px 0;font-weight:bold;
 }
 #level{color:#2457a7}
-.progress{
- height:12px;background:#e8edf4;
- border-radius:20px;overflow:hidden;margin-bottom:20px
-}
-#bar{
- height:100%;width:0;
- background:linear-gradient(90deg,#28bd73,#8cdb75);
- transition:width .3s
-}
+.progress{height:12px;background:#e8edf4;border-radius:20px;overflow:hidden}
+#bar{height:100%;width:0;background:#28bd73;transition:.3s}
 h2{font-size:18px;color:#2457a7;margin-top:22px}
 .grid-wrap{
  overflow:auto;padding:18px 8px;
- background:linear-gradient(135deg,#f5f9ff,#fff8ef);
- border:2px solid #e7edf8;border-radius:16px
+ background:#f5f9ff;border:2px solid #e7edf8;
+ border-radius:16px;
 }
 #grid{display:grid;gap:2px;width:max-content;margin:auto}
 .cell{
  position:relative;width:36px;height:36px;
- background:white;border:1px solid #aebed0;border-radius:4px
+ background:white;border:1px solid #aebed0;border-radius:4px;
 }
-.cell.black{background:#35465d;border-color:#35465d}
+.cell.black{background:#35465d}
 .cell input{
  width:100%;height:100%;padding:0;border:0;
  outline:0;background:transparent;text-align:center;
  text-transform:uppercase;font-size:18px;
- font-weight:bold;color:#263445
+ font-weight:bold;color:#263445;
 }
 .cell:focus-within{border:2px solid #2457a7;background:#edf4ff}
 .cell.correct{
- background:#baf0ca!important;
- border:2px solid #20a45a;
- box-shadow:inset 0 0 7px #20a45a35
+ background:#baf0ca!important;border:2px solid #20a45a;
 }
 .cell.correct input{color:#126b37}
 .num{
@@ -74,25 +61,19 @@ h2{font-size:18px;color:#2457a7;margin-top:22px}
  font-size:9px;color:#2457a7;pointer-events:none
 }
 .clues{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
- gap:9px
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+ gap:9px;
 }
 .clue{
  padding:12px;background:#f3f6fa;
- border-left:4px solid #759ce0;
- border-radius:8px;font-size:14px
+ border-left:4px solid #759ce0;border-radius:8px;font-size:14px;
 }
-.clue.done{
- background:#d5f5df;border-left-color:#20a45a;color:#126b37
-}
-.clue strong{margin-right:6px}
+.clue.done{background:#d5f5df;border-left-color:#20a45a;color:#126b37}
 button{
  width:100%;padding:14px;border:0;border-radius:10px;
  background:#2457a7;color:white;font-size:16px;
- font-weight:bold;margin-top:12px;cursor:pointer
+ font-weight:bold;margin-top:12px;cursor:pointer;
 }
-button:active{transform:scale(.98)}
 #fill{background:#e9a32e;color:#263445}
 #next{background:#20a45a;display:none}
 #message{
@@ -100,22 +81,20 @@ button:active{transform:scale(.98)}
  background:#f2f6ff;padding:15px;border-radius:12px;
  margin-top:18px;color:#2457a7;line-height:1.5
 }
-.note{text-align:center;color:#8993a2;font-size:12px}
 @media(max-width:480px){
  .container{padding:10px}
- h1{font-size:25px}
  .cell{width:32px;height:32px}
  .cell input{font-size:16px}
+ h1{font-size:25px}
 }
 </style>
 </head>
 <body>
 <div class="container">
 <header>
- <div class="logo">🧩 🍓 🍊</div>
+ <div style="font-size:42px">🧩 🍓 🍊</div>
  <h1>Çengel Dünyası</h1>
  <p class="sub">Eğlenerek öğren, kelimeleri keşfet!</p>
- <div style="font-size:25px">🍎 🐘 🚗 🍕 🌈</div>
 </header>
 
 <div class="top">
@@ -132,62 +111,52 @@ button:active{transform:scale(.98)}
 <div id="clues" class="clues"></div>
 
 <div id="message">Harfleri kutulara yazmaya başlayabilirsin!</div>
-
 <button id="fill" onclick="fillAnswers()">✨ TÜM CEVAPLARI DOLDUR (TEST)</button>
 <button id="next" onclick="nextLevel()">SONRAKİ SEVİYEYE GEÇ →</button>
-<button onclick="restart()" style="background:#68788d">↻ BU SEVİYEYİ YENİDEN BAŞLAT</button>
-<p class="note">Çengel Dünyası • Kelimelerle eğlence</p>
+<button onclick="restart()" style="background:#68788d">↻ YENİDEN BAŞLAT</button>
 </div>
 
 <script>
 "use strict";
 
 const levels=[
-{
-topic:"🍎 Meyveler",
-words:[
+{topic:"🍎 Meyveler",words:[
 ["Kırmızı veya yeşil meyve","ELMA"],
 ["Sulu yaz meyvesi","KARPUZ"],
 ["Sarı ve ekşi meyve","LİMON"],
 ["Küçük salkım meyvesi","ÜZÜM"],
 ["Sarı sonbahar meyvesi","AYVA"],
 ["Uzun sarı meyve","MUZ"],
-["Kavuna benzeyen yaz meyvesi","KAVUN"],
+["Yaz meyvesi","KAVUN"],
 ["Kırmızı çekirdekli meyve","KİRAZ"],
 ["Küçük mor veya yeşil meyve","ERİK"],
 ["Tatlı bir meyve","ARMUT"]
 ]},
-{
-topic:"🐘 Hayvanlar",
-words:[
-["Ormanın kralı olarak bilinir","ASLAN"],
+{topic:"🐘 Hayvanlar",words:[
+["Ormanın kralı","ASLAN"],
 ["Uzun hortumlu büyük hayvan","FİL"],
 ["Havlayan evcil hayvan","KÖPEK"],
 ["Miyavlayan evcil hayvan","KEDİ"],
 ["Uzun kulaklı hayvan","TAVŞAN"],
 ["Bal yapan böcek","ARI"],
-["Suda yaşayan büyük memeli","BALİNA"],
-["Boynu çok uzun hayvan","ZÜRAFA"],
-["Kümes hayvanı, yumurtlar","TAVUK"],
+["Denizde yaşayan büyük memeli","BALİNA"],
+["Uzun boyunlu hayvan","ZÜRAFA"],
+["Kümes hayvanı","TAVUK"],
 ["Denizde yaşayan zeki hayvan","YUNUS"]
 ]},
-{
-topic:"👨‍⚕️ Meslekler",
-words:[
+{topic:"👨‍⚕️ Meslekler",words:[
 ["Hastaları tedavi eder","DOKTOR"],
 ["Öğrencilere ders verir","ÖĞRETMEN"],
 ["Yemek pişirir","AŞÇI"],
 ["Yangın söndürür","İTFAİYECİ"],
-["Saç keser ve şekillendirir","BERBER"],
+["Saç keser","BERBER"],
 ["Ekmek yapar","FIRINCI"],
 ["Uçak kullanır","PİLOT"],
 ["Mahkemede savunma yapar","AVUKAT"],
 ["Binaları tasarlar","MİMAR"],
 ["Güvenliği sağlar","POLİS"]
 ]},
-{
-topic:"🚗 Taşıtlar",
-words:[
+{topic:"🚗 Taşıtlar",words:[
 ["Dört tekerlekli motorlu taşıt","ARABA"],
 ["Raylarda ilerler","TREN"],
 ["Denizde yol alır","GEMİ"],
@@ -196,33 +165,34 @@ words:[
 ["Şehir içi toplu taşıma","OTOBÜS"],
 ["Motorlu iki tekerlekli taşıt","MOTOSİKLET"],
 ["Acil hastaları taşır","AMBULANS"],
-["Yük taşımak için kullanılır","KAMYON"],
+["Yük taşır","KAMYON"],
 ["Deniz altında ilerler","DENİZALTI"]
 ]},
-{
-topic:"🍕 Yiyecekler",
-words:[
+{topic:"🍕 Yiyecekler",words:[
 ["Fırında pişen yuvarlak yiyecek","PİZZA"],
-["Süt ürünü, kahvaltıda yenir","PEYNİR"],
-["Un ve sudan yapılan temel yiyecek","EKMEK"],
-["Sıcak içilen sulu yemek","ÇORBA"],
+["Süt ürünü","PEYNİR"],
+["Temel yiyecek","EKMEK"],
+["Sıcak sulu yemek","ÇORBA"],
 ["Patatesten yapılan kızartma","PATATES"],
-["Kahvaltıda yenilen yumurtalı yiyecek","OMLET"],
-["Tatlı ve soğuk sütlü yiyecek","DONDURMA"],
-["Et ve ekmekle yapılan yiyecek","HAMBURGER"],
-["Kakaolu tatlı yiyecek","KEK"],
-["Yoğurtla yapılan soğuk yemek","CACIK"]
+["Yumurtalı kahvaltılık","OMLET"],
+["Soğuk sütlü tatlı","DONDURMA"],
+["Etli ekmekli yiyecek","HAMBURGER"],
+["Kakaolu tatlı","KEK"],
+["Yoğurtlu soğuk yemek","CACIK"]
 ]}
 ];
 
 function norm(s){
  return s.toLocaleUpperCase("tr-TR")
- .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
- .replace(/ı/g,"I");
+ .replace(/İ/g,"I").replace(/Ü/g,"U")
+ .replace(/Ö/g,"O").replace(/Ş/g,"S")
+ .replace(/Ğ/g,"G").replace(/Ç/g,"C");
 }
 
-let levelIndex=0,placements=[],cells={},occupied={};
+let levelIndex=0;
+let placements=[],cells={},occupied={};
 let completed=new Set();
+let locked=new Set();
 const grid=document.getElementById("grid");
 const key=(r,c)=>r+","+c;
 
@@ -235,22 +205,23 @@ function canPlace(w,placed){
    map[key(r,c)]=p.answer[i];
   }
  }
- const dr=w.dir==="down"?1:0,dc=w.dir==="across"?1:0;
+ const dr=w.dir==="down"?1:0;
+ const dc=w.dir==="across"?1:0;
  if(map[key(w.r-dr,w.c-dc)]!==undefined)return false;
  if(map[key(w.r+dr*w.answer.length,w.c+dc*w.answer.length)]!==undefined)return false;
- let crossings=0;
+ let cross=0;
  for(let i=0;i<w.answer.length;i++){
   const r=w.r+dr*i,c=w.c+dc*i,k=key(r,c);
   if(Math.abs(r)>18||Math.abs(c)>18)return false;
   if(map[k]!==undefined){
    if(map[k]!==w.answer[i])return false;
-   crossings++;
+   cross++;
   }else{
    const sides=w.dir==="across"?[[r-1,c],[r+1,c]]:[[r,c-1],[r,c+1]];
    for(const [a,b] of sides)if(map[key(a,b)]!==undefined)return false;
   }
  }
- return crossings>0;
+ return cross>0;
 }
 
 function candidates(w,placed){
@@ -276,94 +247,103 @@ function candidates(w,placed){
 function solve(placed,remaining,budget){
  if(!remaining.length)return placed;
  if(--budget.n<0)return null;
- let bestIndex=-1,bestOptions=null;
+ let best=-1,options=null;
  for(let i=0;i<remaining.length;i++){
-  const options=candidates(remaining[i],placed);
-  if(!options.length)return null;
-  if(bestOptions===null||options.length<bestOptions.length){
-   bestIndex=i;bestOptions=options;
-  }
+  const o=candidates(remaining[i],placed);
+  if(!o.length)return null;
+  if(options===null||o.length<options.length){best=i;options=o;}
  }
- const rest=remaining.filter((_,i)=>i!==bestIndex);
- for(const candidate of bestOptions){
-  const result=solve([...placed,candidate],rest,budget);
+ const rest=remaining.filter((_,i)=>i!==best);
+ for(const c of options){
+  const result=solve([...placed,c],rest,budget);
   if(result)return result;
  }
  return null;
 }
 
 function generate(list){
- const base=list.map((x,i)=>({
-  id:i+1,clue:x[0],answer:norm(x[1])
- }));
- for(let attempt=0;attempt<250;attempt++){
+ const base=list.map((x,i)=>({id:i+1,clue:x[0],answer:norm(x[1])}));
+ for(let a=0;a<300;a++){
   const order=[...base];
-  if(attempt)order.sort(()=>Math.random()-.5);
+  if(a)order.sort(()=>Math.random()-.5);
   const first={...order[0],r:0,c:0,dir:"across"};
-  const result=solve([first],order.slice(1),{n:80000});
+  const result=solve([first],order.slice(1),{n:100000});
   if(result&&result.length===10)return result;
  }
  return null;
 }
 
 function wordCells(w){
- const out=[];
+ const result=[];
  for(let i=0;i<w.answer.length;i++){
   const r=w.r+(w.dir==="down"?i:0);
   const c=w.c+(w.dir==="across"?i:0);
-  out.push(cells[key(r,c)]);
+  result.push(cells[key(r,c)]);
  }
- return out;
+ return result;
 }
 
-function recalculate(){
- completed.clear();
+function checkWord(w){
+ const inputs=wordCells(w);
+ return inputs.every(x=>x&&x.value)&&
+ inputs.map(x=>norm(x.value)).join("")===w.answer;
+}
+
+/* Her kelime bağımsız kontrol edilir.
+   Doğru kelime kilitlenir; ortak harfler korunur.
+   Tamamlanan kelimenin kutuları yeşile döner. */
+
+function update(){
+ let changed=false;
+
+ // Önce doğru kelimeleri bul.
  for(const w of placements){
-  const inputs=wordCells(w);
-  if(inputs.every(x=>x&&x.value)&&
-     inputs.map(x=>norm(x.value)).join("")===w.answer){
+  if(checkWord(w)){
    completed.add(w.id);
+   locked.add(w.id);
   }
  }
-}
 
-function clearWrongWords(){
- let changed=false;
+ // Tamamı doldurulmuş yanlış kelimeleri temizle.
  for(const w of placements){
+  if(locked.has(w.id))continue;
   const inputs=wordCells(w);
   if(!inputs.every(x=>x&&x.value))continue;
-  if(inputs.map(x=>norm(x.value)).join("")===w.answer)continue;
+  if(checkWord(w))continue;
 
   for(let i=0;i<inputs.length;i++){
    const k=inputs[i].dataset.key;
-   const protectedCell=occupied[k].some(e=>
-    e.word.id!==w.id&&completed.has(e.word.id)
-   );
+
+   // Kilitlenmiş başka bir kelimenin ortak harfini silme.
+   const protectedCell=occupied[k].some(e=>locked.has(e.word.id));
    if(!protectedCell){
     inputs[i].value="";
     changed=true;
    }
   }
  }
- return changed;
-}
 
-function update(){
- recalculate();
- if(clearWrongWords())recalculate();
-
- const count=completed.size;
-
+ // Tüm doğru kelimeleri tekrar hesapla.
  for(const w of placements){
-  document.getElementById("clue-"+w.id)
-   .classList.toggle("done",completed.has(w.id));
+  if(checkWord(w)){
+   completed.add(w.id);
+   locked.add(w.id);
+  }
  }
 
- for(const k in cells){
-  const green=occupied[k].some(e=>completed.has(e.word.id));
-  cells[k].parentElement.classList.toggle("correct",green);
+ // Her doğru kelimenin bütün kutularını yeşile boya.
+ for(const w of placements){
+  const done=locked.has(w.id);
+  const clue=document.getElementById("clue-"+w.id);
+  if(clue)clue.classList.toggle("done",done);
+  if(done){
+   for(const input of wordCells(w)){
+    input.parentElement.classList.add("correct");
+   }
+  }
  }
 
+ const count=locked.size;
  document.getElementById("score").textContent=count+" / 10";
  document.getElementById("bar").style.width=(count*10)+"%";
 
@@ -371,9 +351,9 @@ function update(){
  if(count===10){
   next.style.display=levelIndex<levels.length-1?"block":"none";
   document.getElementById("message").textContent=
-   levelIndex===levels.length-1
-   ?"🏆 HARİKASIN! BÜTÜN SEVİYELERİ TAMAMLADIN!"
-   :"🎉 TEBRİKLER! BU SEVİYE TAMAMLANDI!";
+   levelIndex===levels.length-1?
+   "🏆 BÜTÜN SEVİYELERİ TAMAMLADIN!":
+   "🎉 TEBRİKLER! SEVİYE TAMAMLANDI!";
   saveProgress();
  }else{
   next.style.display="none";
@@ -383,6 +363,7 @@ function update(){
 }
 
 function handleInput(input){
+ if(input.parentElement.classList.contains("correct"))return;
  const value=norm(input.value);
  input.value=Array.from(value).pop()||"";
  update();
@@ -390,7 +371,7 @@ function handleInput(input){
  if(input.value){
   const [r,c]=input.dataset.key.split(",").map(Number);
   const entries=occupied[input.dataset.key];
-  const active=entries.find(e=>!completed.has(e.word.id))||entries[0];
+  const active=entries.find(e=>!locked.has(e.word.id))||entries[0];
   const nr=r+(active.word.dir==="down"?1:0);
   const nc=c+(active.word.dir==="across"?1:0);
   if(cells[key(nr,nc)])cells[key(nr,nc)].focus();
@@ -400,18 +381,17 @@ function handleInput(input){
 function startGame(){
  placements=generate(levels[levelIndex].words);
  if(!placements){
-  document.getElementById("message").textContent=
-   "Bu bulmaca oluşturulamadı. Lütfen sayfayı yenile.";
+  document.getElementById("message").textContent="Bulmaca oluşturulamadı. Yeniden deneyin.";
   return;
  }
-
- completed.clear();cells={};occupied={};
+ completed=new Set();
+ locked=new Set();
+ cells={};occupied={};
  grid.innerHTML="";
  document.getElementById("clues").innerHTML="";
  document.getElementById("next").style.display="none";
 
  let minR=Infinity,maxR=-Infinity,minC=Infinity,maxC=-Infinity;
-
  for(const w of placements){
   for(let i=0;i<w.answer.length;i++){
    const r=w.r+(w.dir==="down"?i:0);
@@ -425,8 +405,7 @@ function startGame(){
  }
 
  minR--;maxR++;minC--;maxC++;
- const width=maxC-minC+1;
- grid.style.gridTemplateColumns=`repeat(${width},36px)`;
+ grid.style.gridTemplateColumns=`repeat(${maxC-minC+1},36px)`;
  const fragment=document.createDocumentFragment();
 
  for(let r=minR;r<=maxR;r++){
@@ -434,7 +413,6 @@ function startGame(){
    const cell=document.createElement("div");
    cell.className="cell";
    const k=key(r,c);
-
    if(!occupied[k]){
     cell.classList.add("black");
    }else{
@@ -444,24 +422,6 @@ function startGame(){
     input.dataset.key=k;
     input.setAttribute("aria-label","Bulmaca harfi");
     input.addEventListener("input",()=>handleInput(input));
-
-    input.addEventListener("keydown",e=>{
-     const [rr,cc]=k.split(",").map(Number);
-     if(e.key==="Backspace"&&!input.value){
-      const previous=cells[key(rr,cc-1)];
-      if(previous)previous.focus();
-     }
-     const dirs={
-      ArrowRight:[0,1],ArrowLeft:[0,-1],
-      ArrowDown:[1,0],ArrowUp:[-1,0]
-     };
-     if(dirs[e.key]){
-      e.preventDefault();
-      const [dr,dc]=dirs[e.key];
-      const target=cells[key(rr+dr,cc+dc)];
-      if(target)target.focus();
-     }
-    });
     cell.appendChild(input);
     cells[k]=input;
    }
@@ -471,16 +431,14 @@ function startGame(){
  grid.appendChild(fragment);
 
  for(const w of placements){
-  const number=document.createElement("span");
-  number.className="num";
-  number.textContent=w.id;
-  cells[key(w.r,w.c)].parentElement.appendChild(number);
+  const n=document.createElement("span");
+  n.className="num";n.textContent=w.id;
+  cells[key(w.r,w.c)].parentElement.appendChild(n);
  }
 
  for(const w of [...placements].sort((a,b)=>a.id-b.id)){
   const clue=document.createElement("div");
-  clue.className="clue";
-  clue.id="clue-"+w.id;
+  clue.className="clue";clue.id="clue-"+w.id;
   const strong=document.createElement("strong");
   strong.textContent=w.id+". "+(w.dir==="across"?"→ Yatay":"↓ Dikey");
   clue.append(strong,document.createTextNode(" "+w.clue));
@@ -489,8 +447,6 @@ function startGame(){
 
  document.getElementById("level").textContent=(levelIndex+1)+". SEVİYE";
  document.getElementById("topic").textContent=levels[levelIndex].topic;
- document.getElementById("message").textContent=
-  "Harfleri yaz! Kelime tamamlanınca kontrol edilir.";
  update();
 }
 
@@ -506,22 +462,18 @@ function fillAnswers(){
 }
 
 function saveProgress(){
- try{
-  localStorage.setItem("cengelLevel",String(levelIndex));
- }catch(e){}
+ try{localStorage.setItem("cengelLevel",String(levelIndex));}catch(e){}
 }
 
 function loadProgress(){
  try{
-  const saved=Number(localStorage.getItem("cengelLevel"));
-  if(Number.isInteger(saved)&&saved>=0&&saved<levels.length){
-   levelIndex=saved;
-  }
+  const n=Number(localStorage.getItem("cengelLevel"));
+  if(Number.isInteger(n)&&n>=0&&n<levels.length)levelIndex=n;
  }catch(e){}
 }
 
 function nextLevel(){
- if(completed.size!==10)return;
+ if(locked.size!==10)return;
  if(levelIndex<levels.length-1){
   levelIndex++;
   saveProgress();
@@ -530,19 +482,14 @@ function nextLevel(){
  }
 }
 
-function restart(){startGame();}
+function restart(){
+ locked.clear();
+ completed.clear();
+ startGame();
+}
 
 loadProgress();
 startGame();
-</script>
-
-<script>
-if("serviceWorker" in navigator){
- window.addEventListener("load",()=>{
-  navigator.serviceWorker.register("./service-worker.js")
-   .catch(console.error);
- });
-}
 </script>
 </body>
 </html>
