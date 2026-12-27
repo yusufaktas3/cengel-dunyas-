@@ -371,5 +371,28 @@ startGame();
 <script>
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
+<script>
+(()=>{
+ const ad=()=>"cengelHarf"+levelIndex;
+ function kaydet(){
+  const h={};
+  for(const k in cells)if(cells[k].value)h[k]=cells[k].value;
+  try{localStorage.setItem(ad(),JSON.stringify(h))}catch(e){}
+ }
+ function yukle(){
+  try{
+   const h=JSON.parse(localStorage.getItem(ad())||"{}");
+   for(const k in h)if(cells[k])cells[k].value=h[k];
+   update();
+  }catch(e){}
+ }
+ const eski=startGame;
+ startGame=function(){eski();yukle()};
+ $("restartBtn").addEventListener("click",()=>{try{localStorage.removeItem(ad())}catch(e){}});
+ document.addEventListener("input",kaydet);
+ document.addEventListener("click",kaydet);
+ yukle();
+})();
+</script>
 </body>
 </html>
